@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhany Dewanto | Executive Portfolio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root { --p: #818cf8; --bg: #020617; }
+        [x-cloak] { display: none !important; }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #000; color: #fff; overflow-x: hidden;
+            transition: background 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .mode-std { --p: #818cf8; background: #070b14; } 
+        .mode-it { --p: #22d3ee; background: #020617; }  
+        .mode-biz { --p: #10b981; background: #030a05; } 
+
+        /* 🔳 Profile Interior (KOTAK) */
+        .interior-profile-box {
+            width: 190px; height: 190px; border-radius: 2rem; border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px; background: rgba(255,255,255,0.03); backdrop-filter: blur(10px);
+            transition: all 1s ease; position: relative;
+        }
+        .interior-profile-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 1.6rem; }
+
+        .brand-small { font-weight: 200; letter-spacing: 0.5em; text-transform: uppercase; font-size: 0.65rem; color: rgba(255,255,255,0.4); }
+        .main-hero-title { font-size: 3rem; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; text-transform: uppercase; }
+
+        .glass { background: rgba(255,255,255,0.02); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.05); }
+        .aura-glow { position: absolute; inset: -25px; border-radius: 2.5rem; background: radial-gradient(circle, var(--p) 0%, transparent 75%); opacity: 0.2; filter: blur(40px); transition: all 1.5s ease; }
+        
+        /* Interactive Cards */
+        .premium-card { transition: all 0.5s cubic-bezier(0.2, 1, 0.2, 1); border: 1px solid rgba(255,255,255,0.03); position: relative; overflow: hidden; }
+        .premium-card:hover { transform: translateY(-10px) scale(1.01); background: rgba(255,255,255,0.07); border-color: var(--p); box-shadow: 0 20px 40px -20px var(--p); }
+
+        /* Ripple Effect Logic */
+        .ripple { position: absolute; background: rgba(255, 255, 255, 0.3); border-radius: 50%; transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        /* Social Grid Icons */
+        .social-btn { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .social-btn:hover { background: #fff; color: #000; transform: translateY(-5px); }
+
+        /* Compact Form */
+        .compact-input { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 1.1rem; border-radius: 1.2rem; font-size: 0.8rem; font-weight: 600; outline: none; transition: all 0.4s; color: white; }
+        .compact-input:focus { border-color: var(--p); background: rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body x-data="nexusApp()" :class="'mode-' + mode">
+
+    <div id="loader" class="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center">
+        <div id="hanging-part" class="hanging-obj flex flex-col items-center">
+            <div class="w-[1px] h-32 bg-gradient-to-b from-transparent to-white opacity-40"></div>
+            <div class="w-48 h-48 rounded-full border border-white/10 p-2 bg-white/5 backdrop-blur-xl overflow-hidden">
+                <img src="profile.jpg" class="w-full h-full rounded-full object-cover">
+            </div>
+        </div>
+        <div class="mt-10 text-center space-y-4">
+            <h1 id="load-name" class="brand-small opacity-0">Dhany Dewanto Putra</h1>
+            <div class="w-40 h-[1px] bg-white/5 mx-auto overflow-hidden">
+                <div id="load-bar" class="h-full bg-indigo-500 w-0"></div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-50 py-10 px-8 md:px-20 flex justify-between items-center">
+        <div class="flex flex-col">
+            <span x-text="liveTime" class="text-[12px] font-light tracking-[0.3em]" :style="'color: var(--p)'"></span>
+            <span class="text-[7px] opacity-20 uppercase font-black mt-1">Dhany Nexus v17.0</span>
+        </div>
+        <div class="flex p-1 glass rounded-full border border-white/5">
+            <template x-for="p in personas">
+                <button @click="setMode(p.id)" class="px-6 py-2 rounded-full text-[9px] font-black uppercase transition-all duration-700"
+                        :class="mode === p.id ? 'bg-white text-black shadow-xl' : 'opacity-30 hover:opacity-100'">
+                    <span x-text="p.label"></span>
+                </button>
+            </template>
+        </div>
+    </nav>
+
+    <main id="main-content" class="max-w-[850px] mx-auto px-6 pt-64 pb-40 opacity-0">
+        
+        <header class="text-center mb-32">
+            <div class="relative w-fit mx-auto mb-16" data-aos="zoom-in">
+                <div class="aura-glow"></div>
+                <div class="interior-profile-box">
+                    <img src="PROFILE.3.jpeg">
+                </div>
+            </div>
+            <div class="space-y-6">
+                <h3 class="brand-small" data-aos="fade-up">Dhany Dewanto Putra</h3>
+                <h1 class="main-hero-title italic" data-aos="fade-up" data-aos-delay="100">
+                    <span class="opacity-20 uppercase text-2xl block mb-2">The</span> 
+                    <span :style="'color: var(--p)'" x-text="personaTitle"></span>
+                </h1>
+                <p class="text-lg font-light opacity-40 max-w-xl mx-auto leading-relaxed" x-text="tagline" data-aos="fade-up" data-aos-delay="150"></p>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-4 sm:grid-cols-8 gap-4 mb-20" data-aos="fade-up">
+            <template x-for="(hrd, index) in socialGrid">
+                <a :href="hrd.url" target="_blank" @mousedown="createRipple($event)"
+                   class="social-btn w-full aspect-square glass rounded-2xl flex items-center justify-center text-xl shadow-lg relative overflow-hidden">
+                    <i :class="hrd.icon"></i>
+                </a>
+            </template>
+        </div>
+
+        <div class="space-y-6 mb-40">
+            <p class="brand-small text-center opacity-20 mb-10">Primary Authorized Channels</p>
+            
+            <template x-for="link in filteredLinks">
+                <a :href="link.url" target="_blank" @mousedown="createRipple($event)"
+                   class="premium-card glass flex items-center p-8 md:p-10 rounded-[2.5rem] group">
+                    <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl transition-all duration-700 group-hover:rotate-[360deg] z-10" :style="'background: var(--p); color: #000'">
+                        <i :class="link.icon"></i>
+                    </div>
+                    <div class="ml-8 md:ml-10 flex-grow z-10">
+                        <h3 class="text-[11px] font-black uppercase tracking-[0.3em]" x-text="link.name"></h3>
+                        <p class="text-[10px] opacity-30 font-bold mt-2 leading-relaxed" x-text="link.desc"></p>
+                    </div>
+                    <div class="z-10 flex flex-col items-end opacity-20 group-hover:opacity-100 transition-all">
+                        <i class="fa-solid fa-arrow-right-long text-sm group-hover:translate-x-2 transition-transform"></i>
+                        <span class="text-[7px] font-black mt-2 uppercase tracking-tighter">Enter</span>
+                    </div>
+                </a>
+            </template>
+        </div>
+
+        <section class="glass p-12 md:p-16 rounded-[4rem] max-w-[650px] mx-auto relative shadow-2xl" data-aos="fade-up">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-black tracking-tighter italic uppercase mb-2">Protocol Inquiry</h3>
+                <p class="brand-small">Targeting: <span :style="'color: var(--p)'" x-text="mode"></span> Node</p>
+            </div>
+            <form @submit.prevent="submitToFirebase()" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <input type="text" x-model="form.name" required class="compact-input" placeholder="IDENTITY">
+                    <select x-model="form.category" required class="compact-input">
+                        <option value="">PRIORITY</option>
+                        <template x-for="c in cats[mode]">
+                            <option :value="c" x-text="c"></option>
+                        </template>
+                    </select>
+                </div>
+                <textarea x-model="form.msg" required rows="4" class="compact-input resize-none" placeholder="ENCRYPT MESSAGE..."></textarea>
+                <button type="submit" class="w-full py-8 rounded-full font-black uppercase text-[10px] tracking-[1.2em] transition-all hover:brightness-110 active:scale-95"
+                        :style="`background: var(--p); color: #000;` ">Initialize Push</button>
+            </form>
+        </section>
+
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        function nexusApp() {
+            return {
+                mode: 'std', liveTime: '', form: { name: '', category: '', msg: '' },
+                firebaseURL: 'https://DHANY-ACCOUNTING-RTDB.firebaseio.com/leads.json',
+                personas: [{id:'std', label:'Student'}, {id:'it', label:'Developer'}, {id:'biz', label:'Founder'}],
+                
+                socialGrid: [
+                    { icon: 'fa-brands fa-linkedin-in', url: 'https://www.linkedin.com/in/dhany-dewanto-putra-693839380/' },
+                    { icon: 'fa-brands fa-whatsapp', url: 'https://wa.me/62821156854' },
+                    { icon: 'fa-solid fa-envelope', url: 'mailto:putradhanydewanto@gmail.com' },
+                    { icon: 'fa-brands fa-instagram', url: 'https://www.instagram.com/dhany_d.p' },
+                    { icon: 'fa-brands fa-github', url: 'https://github.com/MasDewan29' },
+                    { icon: 'fa-brands fa-discord', url: 'https://discord.com/channels/@me' },
+                    { icon: 'fa-solid fa-folder-open', url: 'https://masdewan29.github.io/WEB-PORTOFOLIO/' },
+                    { icon: 'fa-solid fa-cloud-arrow-down', url: '#' } // Download CV link
+                ],
+
+                get personaTitle() { 
+                    return {std:'Accounting Scholar', it:'Systems Architect', biz:'Strategic Founder'}[this.mode]; 
+                },
+
+                links: [
+                    { name: 'Priority: LinkedIn', icon: 'fa-brands fa-linkedin', url: 'https://www.linkedin.com/in/dhany-dewanto-putra-693839380/', desc: 'Executive networking and professional verification portal.', group: ['std', 'it', 'biz'] },
+                    { name: 'Website Portofolio', icon: 'fa-solid fa-globe', url: 'https://masdewan29.github.io/WEB-PORTOFOLIO/', desc: 'Comprehensive showcase of digital works and accounting projects.', group: ['it', 'std'] },
+                    { name: 'GitHub Repositories', icon: 'fa-brands fa-github-alt', url: 'https://github.com/MasDewan29?tab=repositories', desc: 'Core source code and financial automation systems.', group: ['it'] },
+                    { name: 'Dewan Farm Hub', icon: 'fa-solid fa-cow', url: 'https://masdewan29.github.io/Peternakan-Dewan-Farm/', desc: 'Agropreneurship portal and livestock distribution network.', group: ['biz'] },
+                    { name: 'Download CV & Portfolio', icon: 'fa-solid fa-file-pdf', url: 'https://puis.president.ac.id/student/student_resume_print/46322/preuni_resume', desc: 'Consolidated document featuring certifications and experience.', group: ['std', 'it', 'biz'] }
+                ],
+
+                cats: { std: ['Audit Inquiry', 'Academic'], it: ['Web Architecture', 'API'], biz: ['Venture Capital', 'Supply'] },
+
+                get tagline() {
+                    return {
+                        std: "Focusing on financial auditing precision at President University.",
+                        it: "Transforming financial frameworks into scalable digital systems.",
+                        biz: "Building modern agri-business through innovative livestock ecosystems."
+                    }[this.mode];
+                },
+
+                get filteredLinks() { return this.links.filter(l => l.group.includes(this.mode)); },
+
+                createRipple(event) {
+                    const button = event.currentTarget;
+                    const circle = document.createElement("span");
+                    const diameter = Math.max(button.clientWidth, button.clientHeight);
+                    const radius = diameter / 2;
+                    circle.style.width = circle.style.height = `${diameter}px`;
+                    circle.style.left = `${event.clientX - button.offsetLeft - radius}px`;
+                    circle.style.top = `${event.clientY - button.offsetTop - radius}px`;
+                    circle.classList.add("ripple");
+                    const ripple = button.getElementsByClassName("ripple")[0];
+                    if (ripple) { ripple.remove(); }
+                    button.appendChild(circle);
+                },
+
+                async submitToFirebase() {
+                    try {
+                        await fetch(this.firebaseURL, { method: 'POST', body: JSON.stringify({...this.form, mode: this.mode, time: new Date().toISOString()}) });
+                        alert('Transmission Successful');
+                        this.form = { name: '', category: '', msg: '' };
+                    } catch (e) { alert('Transmission Failed.'); }
+                },
+
+                init() {
+                    const tl = gsap.timeline();
+                    tl.from("#hanging-part", { y: -900, duration: 2, ease: "power4.out" })
+                      .to("#hanging-part", { y: 0, duration: 1.5, ease: "elastic.out(1, 0.3)" }, "-=0.5")
+                      .to("#load-name", { opacity: 1, duration: 1 }, "-=1")
+                      .to("#load-bar", { width: "100%", duration: 2, ease: "power2.inOut" })
+                      .to("#loader", { y: "-100%", duration: 1.5, ease: "expo.inOut" })
+                      .to("#main-content", { opacity: 1, duration: 2 }, "-=0.8")
+                      .add(() => AOS.init({ duration: 1200, once: true }));
+                    setInterval(() => { this.liveTime = new Date().toLocaleTimeString('en-US', { hour12: false }); }, 1000);
+                },
+                setMode(m) { this.mode = m; }
+            }
+        }
+    </script>
+</body>
+</html>
